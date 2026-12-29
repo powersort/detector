@@ -1,0 +1,9 @@
+# what build.js makes
+dist/
+# only for test/browsers.js, see there
+node_modules/
+# what the adapters and the two steps of the README leave behind
+adapters/csharp/bin/
+adapters/csharp/obj/
+probes.txt
+traces.txt

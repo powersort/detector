@@ -1,0 +1,29 @@
+# Sorts every probe of a file with Kuroko's list.sort and prints which elements it compared. See README.md for the format.
+# kuroko kuroko_sort.krk probes.txt > traces.txt
+import fileio
+import kuroko
+let CAP = 50      # write down at most 50 n questions for n elements
+let log = []
+let most = 0
+class E:
+    def __init__(self, key, id):
+        self.key = key
+        self.id = id
+    def __lt__(self, other):
+        if len(log) < most:
+            log.append(str(self.id))
+            log.append(str(other.id))
+        return self.key < other.key
+let f = fileio.open(kuroko.argv[1])
+while True:
+    let line = f.readline()
+    if not line: break
+    if line.startswith("#"):
+        print(line.strip())
+        continue
+    let keys = [int(k) for k in line.strip().split(" ")]
+    let a = [E(keys[i], i) for i in range(len(keys))]
+    log = []
+    most = 2 * CAP * len(a)
+    a.sort()      # <-- put the sort to be tested here
+    print(" ".join(log) + " | " + " ".join([str(e.id) for e in a]))

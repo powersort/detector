@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Powersort Detector: which sort is this?</title>
+<link rel="canonical" href="{{HOME}}">
+<link rel="icon" href="https://powersort.github.io/assets/powersort-logo-square.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Powersort Detector: which sort is this?">
+<meta property="og:description" content="Finds out which sorting method a program uses, from nothing but the questions that it asks its comparison function.">
+<meta property="og:url" content="{{HOME}}">
+<meta property="og:image" content="{{HOME}}page.png">
+<meta name="description" content="Finds out which sorting method a library or a program uses, from nothing but the questions that it asks its comparison function. Knows {{COUNT}} sorts of standard libraries and textbooks, tells Powersort from Timsort, and says so when a sort is none of them.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- GoatCounter analytics -->
+<script data-goatcounter="https://power-sort.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="https://powersort.github.io/" aria-label="Powersort home">{{LOGO}}</a>
+  <nav class="site-nav" aria-label="On this page">
+    <a href="#bench">detector</a>
+    <a href="#limits">limits</a>
+    <a href="#known">known sorts</a>
+    <a href="{{REPO}}">source</a>
+    <a href="https://powersort.github.io/">Powersort</a>
+  </nav>
+</header>
+
+<main>
+<section class="act act-top">
+  <div class="act-head">
+    <span class="eyebrow">Powersort detector</span>
+    <h1>Which sort <em>is this?</em></h1>
+    <p class="lede">
+      A comparison sort sees nothing of its input. It can only ask, again and again, which of two elements comes first.
+      <strong>Its questions give it away.</strong> Here a sort works on {{PROBES}} inputs, and each of its
+      questions is compared with those of {{COUNT}} known sorts.
+    </p>
+  </div>
+
+  <div class="bench" id="bench">
+    <div class="side">
+      <section class="panel suspect" aria-labelledby="suspectTitle">
+        <div class="tabs" role="tablist" aria-label="Where the sort comes from">
+          <button role="tab" id="tab-browser" aria-controls="pane-browser" aria-selected="true">this browser</button>
+          <button role="tab" id="tab-code" aria-controls="pane-code" aria-selected="false" tabindex="-1">JavaScript</button>
+          <button role="tab" id="tab-any" aria-controls="pane-any" aria-selected="false" tabindex="-1">any language</button>
+          <button role="tab" id="tab-lib" aria-controls="pane-lib" aria-selected="false" tabindex="-1">known sorts</button>
+        </div>
+        <h2 class="hidden" id="suspectTitle">The sort to be examined</h2>
+
+        <div class="pane" id="pane-browser" role="tabpanel" aria-labelledby="tab-browser">
+          <p>What does the browser that you are using right now do when a page calls <code>sort</code>?</p>
+          <div class="row">
+            <button class="btn btn-lime" id="runArray" type="button">Array.prototype.sort</button>
+            <button class="btn" id="runTyped" type="button">typed arrays</button>
+          </div>
+          <p class="hint">Browsers sort both in different ways, and change their method every few years.</p>
+        </div>
+
+        <div class="pane" id="pane-code" role="tabpanel" aria-labelledby="tab-code" hidden>
+          <div class="row">
+            <label class="ctl ctl-grow"><span>example</span><select id="example"></select></label>
+            <button class="btn btn-lime" id="runCode" type="button">examine</button>
+          </div>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="JavaScript code of a function sort(a, cmp)"></textarea>
+          <p class="hint"><code>sort(a, cmp)</code> sorts <code>a</code> in place or returns a sorted array. It may ask <code>cmp(x, y)</code>, or compare elements with <code>&lt;</code> and <code>&gt;</code>.</p>
+        </div>
+
+        <div class="pane" id="pane-any" role="tabpanel" aria-labelledby="tab-any" hidden>
+          <div class="row">
+            <label class="ctl ctl-grow"><span>1 · take this program</span><select id="adapter"></select></label>
+            <button class="btn btn-small" id="copyAdapter" type="button">copy</button>
+            <button class="btn btn-small" id="saveAdapter" type="button">save</button>
+          </div>
+          <pre id="adapterCode" tabindex="0" aria-label="Source code of the program"></pre>
+          <div class="row">
+            <span class="step">2 · run it on the inputs</span>
+            <button class="btn btn-small" id="saveProbes" type="button">save probes.txt</button>
+            <code class="cmd" id="command"></code>
+          </div>
+          <div class="row">
+            <span class="step">3 · bring back its output</span>
+            <label class="btn btn-small btn-lime" tabindex="0" id="tracesLabel">open traces.txt<input type="file" id="tracesFile" class="hidden" tabindex="-1"></label>
+            <span class="hint inline">or drop the file anywhere on this page</span>
+          </div>
+        </div>
+
+        <div class="pane" id="pane-lib" role="tabpanel" aria-labelledby="tab-lib" hidden>
+          <p>Have a look at the questions of a sort that is known.</p>
+          <div class="row">
+            <label class="ctl ctl-grow"><span>sort</span><select id="libSort"></select></label>
+            <button class="btn btn-lime" id="runLib" type="button">examine</button>
+          </div>
+          <p class="hint" id="libNote"></p>
+        </div>
+      </section>
+
+      <section class="panel verdict" aria-live="polite" aria-labelledby="verdictTitle">
+        <div class="verdict-head"><span class="badge" id="badge"></span><span class="subject" id="subject"></span></div>
+        <h2 id="verdictTitle"></h2>
+        <p class="verdict-lead" id="verdictLead"></p>
+        <ul id="verdictPoints"></ul>
+        <div class="busy" id="busy" hidden><div class="bar"><i id="busyBar"></i></div><span id="busyText"></span><button class="btn btn-small" id="stop" type="button">stop</button></div>
+        <div class="verdict-foot" id="verdictFoot" hidden><button class="btn btn-small" id="copyVerdict" type="button">copy the verdict</button><button class="btn btn-small" id="saveTraces" type="button">save the traces</button></div>
+      </section>
+    </div>
+
+    <div class="col-resizer" id="colResizer" role="separator" aria-orientation="vertical" aria-label="Width of the left column" tabindex="0"></div>
+
+    <section class="panel evidence" aria-labelledby="evidenceTitle">
+      <h2 class="hidden" id="evidenceTitle">The evidence</h2>
+      <div class="tabs" role="tablist" aria-label="Evidence">
+        <button role="tab" id="tab-merges" aria-controls="pane-merges" aria-selected="true">merges</button>
+        <button role="tab" id="tab-questions" aria-controls="pane-questions" aria-selected="false" tabindex="-1">questions</button>
+        <button role="tab" id="tab-near" aria-controls="pane-near" aria-selected="false" tabindex="-1">relatives</button>
+      </div>
+      <div class="picker" id="picker">
+        <button class="btn btn-small" id="prevProbe" type="button" aria-label="previous input">◀</button>
+        <label class="ctl-inline"><span>input</span><select id="probe"></select></label>
+        <button class="btn btn-small" id="nextProbe" type="button" aria-label="next input">▶</button>
+        <span class="probe-note" id="probeNote"></span>
+      </div>
+      <div class="pane fill" id="pane-merges" role="tabpanel" aria-labelledby="tab-merges">
+        <div class="drawing" id="mergeBox"><svg id="mergeSvg" role="img" aria-label="The merges of this sort, in their order"></svg></div>
+        <div class="policies"><div class="panel-title" id="policyTitle"></div><div class="policy-list" id="policyList"></div></div>
+      </div>
+      <div class="pane fill" id="pane-questions" role="tabpanel" aria-labelledby="tab-questions" hidden>
+        <div class="row plot-row">
+          <label class="ctl-inline"><span>compare with</span><select id="against"></select></label>
+          <label class="ctl-inline"><span>height</span><select id="axis"><option value="place">place in the input</option><option value="rank">rank in the output</option></select></label>
+        </div>
+        <div class="drawing" id="plotBox"><canvas id="plot" role="img" aria-label="Every question as two dots: which elements it compares"></canvas></div>
+        <p class="plot-note" id="plotNote"></p>
+      </div>
+      <div class="pane fill" id="pane-near" role="tabpanel" aria-labelledby="tab-near" hidden>
+        <p class="near-intro" id="nearIntro"></p>
+        <div class="near-list" id="nearList"></div>
+        <div class="strip-title" id="stripTitle"></div>
+        <div class="strip" id="strip"></div>
+      </div>
+    </section>
+  </div>
+  <div class="row-resizer" id="rowResizer" role="separator" aria-orientation="horizontal" aria-label="Height of the detector" tabindex="0"></div>
+</section>
+
+<section class="act" id="limits">
+  <div class="act-head"><span class="eyebrow">Limits</span><h2>What it can tell, <em>and what not</em></h2></div>
+  <div class="explain-grid">
+{{LIMITS}}
+  </div>
+</section>
+
+<section class="act" id="known">
+  <div class="act-head"><span class="eyebrow">Library</span><h2>{{COUNT}} <em>known sorts</em></h2>
+    <p class="lede">Sorts that ask the same questions share an entry. {{CHECKED}}</p></div>
+  <div class="controls"><label class="ctl ctl-grow"><span>search</span><input type="text" id="filter" placeholder="Python, qsort, Powersort …"></label><label class="ctl"><span>group</span><select id="group"><option value="">all</option></select></label></div>
+  <div class="table-box"><table class="known"><thead><tr><th>sort</th><th>used by</th><th>method</th><th>compared with</th></tr></thead><tbody id="knownRows"></tbody></table></div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <p>Powersort detector {{VERSION}} · battery <span id="batteryName"></span> · <a href="{{REPO}}">source and documentation</a> · <a href="{{HOME}}licenses.txt">licenses</a></p>
+  <p class="dim" style="margin-left:auto">your code and your traces stay in this page</p>
+</footer>
+
+{{MEMORIAL}}
+<script id="core">
+{{CORE}}
+</script>
+<script id="workerCode" type="text/plain">
+{{WORKER}}
+</script>
+<script>
+{{DATA}}
+{{PAGE}}
+</script>
+</body>
+</html>

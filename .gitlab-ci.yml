@@ -1,0 +1,48 @@
+# For the private GitLab project in which the detector is developed. Its branch main is copied to
+# https://github.com/powersort/detector, where .github/workflows/pages.yml publishes the page.
+#
+# Merge requests are tested. A schedule (Build > Pipeline schedules) starts the watch instead: it lets the newest
+# versions of languages and browsers sort, and fails if one of them does something new. By hand: Run pipeline, WATCH=1.
+# Only the image node, because the runners of the university allow few others.
+
+default:
+  image: node:lts
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" || $CI_PIPELINE_SOURCE == "schedule" || $WATCH
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+test:
+  variables: { GIT_DEPTH: 0 }
+  rules:
+    - if: $CI_PIPELINE_SOURCE != "schedule" && $WATCH == null
+  script:
+    - npm test
+    # Everything on main becomes public. PRIVATE_WORDS, a CI/CD variable of the project, says what must not: a|b|c
+    - |
+      if [ -z "$PRIVATE_WORDS" ]; then echo "PRIVATE_WORDS is not set, or it is protected and not visible here."; exit 1; fi
+      if git grep -n -i -E "$PRIVATE_WORDS" || git log --format="%h %B" | grep -n -i -E "$PRIVATE_WORDS"
+      then echo "This must not be published."; exit 1; fi
+      echo "No private words."
+  artifacts:
+    paths: [dist/]
+    expose_as: the page as it will be published
+    expire_in: 1 month
+
+.watch:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" || $WATCH
+
+languages:
+  extends: .watch
+  script: sh test/newest.sh
+
+browsers:
+  extends: .watch
+  script:
+    - echo 'APT::Sandbox::User "root";' > /etc/apt/apt.conf.d/99-runner   # apt cannot change its user on these runners
+    - npm install --no-save playwright
+    - npx playwright install --with-deps > install.log 2>&1 || (tail -20 install.log; exit 1)
+    - npm run build
+    - npm run test:browsers
