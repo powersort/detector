@@ -1,17 +1,18 @@
 /* A small card that tells every visitor of a page whether the JavaScript of this browser sorts with Powersort.
  *   <script src="https://powersort.github.io/detector/gadget.js" defer></script>
- * It floats at the bottom right until the reader scrolls on or closes it. Its link leads to the folder of this script,
+ * It floats at the bottom right until the reader scrolls on or closes it, and is back when the page
+ * is loaded again. Its link leads to the folder of this script,
  * where the detector is. Attributes of the script element:
  *   data-top="1260"   in windows of at least this width the card stands at the top right, under the header of the page
  *   data-count        the GoatCounter of the page counts the verdicts, as events js-sort-powersort and so on
- * If the page has an element with the id powersort-gadget, the card stands there and does not float.
+ * If the page has an element with the id powersort-gadget, the card stands there and does not float. Elements with the
+ * attribute data-powersort-gadget get a card, too, and leave the floating one as it is.
  * build.js puts check.js in front of this file. */
 (function () {
   'use strict';
   const script = document.currentScript,
     tool = new URL('./', script.src).href,
-    wide = script.hasAttribute('data-top') ? `(min-width: ${parseInt(script.dataset.top, 10) || 1200}px)` : 'not all',
-    CLOSED = 'powersort-gadget-closed';
+    wide = script.hasAttribute('data-top') ? `(min-width: ${parseInt(script.dataset.top, 10) || 1200}px)` : 'not all';
   const TEXT = {
     powersort: {
       title: 'Your browser’s JavaScript sorts with Powersort.',
@@ -114,16 +115,6 @@
     return host;
   }
 
-  /* localStorage can be forbidden. Then the card comes back on the next visit */
-  const remember = (value) => {
-    try {
-      if (value) localStorage.setItem(CLOSED, value);
-      return localStorage.getItem(CLOSED);
-    } catch (e) {
-      return null;
-    }
-  };
-
   /* calls then() as soon as ready() is true, and at the latest after ten seconds */
   const wait = (ready, then, left) => {
     if (ready() || left === 0) then();
@@ -143,9 +134,9 @@
         if (counter()) counter()({ path: 'js-sort-' + result.verdict, title: TEXT[result.verdict].title, event: true });
       });
     }
+    for (const e of document.querySelectorAll('[data-powersort-gadget]')) card(result, e);
     const place = document.getElementById('powersort-gadget');
     if (place) return void card(result, place);
-    if (remember() === result.verdict) return; // closed before, and nothing has changed since
 
     const host = card(result),
       splash = document.getElementById('splash-screen'),
@@ -155,7 +146,6 @@
         host.classList.toggle('shown', matchMedia(wide).matches || window.scrollY < 0.35 * window.innerHeight);
       };
     host.shadowRoot.querySelector('button').addEventListener('click', () => {
-      remember(result.verdict);
       for (const e of ['scroll', 'resize']) window.removeEventListener(e, show);
       host.remove();
     });

@@ -16,7 +16,7 @@ const WANT = {
   webkit: ['jsc', 'jsc-typed', 'powersort']
 };
 const HOST = `<!DOCTYPE html><html lang="en"><title>a page with the card</title><body style="background:#001C6B">
-  <header style="height:80px"></header><main style="height:3000px"></main><script src="gadget.js" defer></script>`;
+  <header style="height:80px"></header><main style="height:3000px"><div data-powersort-gadget></div></main><script src="gadget.js" defer></script>`;
 const server = http.createServer((q, r) => {
   const f = q.url.split(/[?#]/)[0].slice(1);
   if (f === 'host.html') return r.writeHead(200, { 'content-type': 'text/html' }).end(HOST);
@@ -66,11 +66,13 @@ server.listen(0, '127.0.0.1', async () => {
     const card = page.locator('#powersort-gadget');
     await card.waitFor({ state: 'visible', timeout: 15000 });
     check(full, 'card', await card.getAttribute('data-verdict'), WANT[name][2]);
+    const inside = page.locator('main [data-powersort-gadget]');
+    check(full, 'card in the text', await inside.getAttribute('data-verdict'), WANT[name][2]);
     check(full, 'link of the card', await card.locator('a').evaluate((a) => a.href), here);
     await card.locator('button').click();
     await page.reload();
     await page.waitForTimeout(1500);
-    check(full, 'card stays closed', await card.count(), 0);
+    check(full, 'card is back after a reload', await card.count(), 1);
     check(full, 'errors', errors, []);
     await browser.close();
   }
