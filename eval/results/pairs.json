@@ -1,0 +1,4 @@
+[
+{"seeds":[1,1],"sorts":145,"comparisons":10440,"fewestDifferingProbes":3,"closest":[["cpython-3.10 / cpython-3.4",3],["java / java-8",3],["spidermonkey / spidermonkey-102-typed",5],["linux-list / linux-list-7.1",5],["tcl / linux-list-5.1",6],["rust-unstable-1.80 / rust-unstable-1.74",6],["lua-5.1 / luau",6],["libc++-16 / libc++-14",8],["libc++-16 / libc++-13",8],["libc++-14 / libc++-13",8],["netbsd / openbsd",9],["libc++-16-big / libc++-14-big",10]],"seconds":6.17},
+{"seeds":[5301,5324],"sorts":145,"comparisons":250560,"fewestDifferingProbes":3,"closest":[["cpython-3.10 / cpython-3.4",3],["java / java-8",3],["tcl / linux-list-5.1",3],["spidermonkey / spidermonkey-102-typed",5],["linux-list / linux-list-7.1",5],["rust-unstable-1.80 / rust-unstable-1.74",5],["lua-5.1 / luau",6],["netbsd / openbsd",7],["libc++-16 / libc++-14",8],["libc++-16 / libc++-13",8],["libc++-14 / libc++-13",8],["libc++-16-big / libc++-14-big",10]],"seconds":211.069}
+]

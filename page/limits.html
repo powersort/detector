@@ -1,0 +1,20 @@
+    <div class="explain-card"><h3>What is certain</h3>
+      <p>That a sort is <b>not</b> one of the known ones. A single question that a known sort would not have asked rules it out.</p>
+      <p>That a sort is not stable, or does not sort. Then there is an input that shows it.</p>
+      <p>This holds if the program decides by the comparison function alone, and always does the same with the same input.</p></div>
+    <div class="explain-card"><h3>What a name means</h3>
+      <p>The sort asked <b>the same questions</b> as the known one, in the same order, on all {{PROBES}} inputs. No other known sort does that: any two of them differ on at least {{LEAST}} of these inputs. A few deviations are allowed, such as one question in advance; the documentation lists them.</p>
+      <p>The name stands for a method, not for a product or a version. Many programs share one.</p></div>
+    <div class="explain-card"><h3>What “none of these” means</h3>
+      <p>No known sort asks these questions, and no textbook sort with the usual choices.</p>
+      <p>What can be said all the same stands below the verdict: what kind of sort it is, and in which order it merges its runs. {{POLICIES}} merge policies can be told apart in this way, so <b>a sort that merges like Powersort shows itself</b> even if nobody has seen this one before. Relatives that merge in another order, such as 4-way Powersort, do not.</p></div>
+    <div class="explain-card wide"><h3>What it cannot tell</h3>
+      <ul>
+        <li>Whether a sort does the same on <b>all</b> inputs. It could change its method above {{LONGEST}} elements, the longest input here.</li>
+        <li>Whether a sort is <b>always</b> stable. Only {{TIES}} inputs have equal elements.</li>
+        <li>How a library sorts <b>without</b> a comparison function. That can be another method, such as radix sort.</li>
+        <li>What a sort is called that nobody has added yet, or a new version of a known one.</li>
+        <li>Whether a program recognizes these inputs and plays a role.</li>
+        <li>How fast a sort is, and where its code comes from.</li>
+      </ul></div>
+    <p class="explain-more">More about the method, its limits and its tests: <a href="{{REPO}}#what-it-can-tell-and-what-it-cannot">in the documentation</a>.</p>

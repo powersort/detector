@@ -1,0 +1,19 @@
+{
+  "name": "powersort-detector",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Finds out which sorting method a program uses, from the questions that it asks its comparison function",
+  "homepage": "https://powersort.github.io/detector/",
+  "repository": "https://github.com/powersort/detector",
+  "license": "SEE LICENSE IN README.md",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node build.js",
+    "test": "node build.js && node test/selftest.js",
+    "test:real": "node test/real.js",
+    "test:newest": "sh test/newest.sh",
+    "test:browsers": "node test/browsers.js",
+    "sources": "node tools/sources.js",
+    "format": "npx prettier@3 --write \"**/*.js\" page/page.css"
+  }
+}
